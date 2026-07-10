@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intelligent Market Research Assistant</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:       #0d1117;
+      --surface:  #161b22;
+      --surface2: #1c2128;
+      --border:   #30363d;
+      --text:     #e6edf3;
+      --muted:    #8b949e;
+      --accent:   #3b82f6;
+      --accent2:  #7c5cd8;
+      --green:    #3fb950;
+      --yellow:   #d29922;
+      --red:      #f85149;
+      --cyan:     #39d0d8;
+      --radius:   10px;
+      --font:     -apple-system, "Segoe UI", system-ui, sans-serif;
+    }
+    html, body { height: 100%; font-family: var(--font); background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6; }
+
+    /* ── Layout ── */
+    .app { display: grid; grid-template-columns: 240px 1fr; grid-template-rows: 56px 1fr; height: 100vh; }
+    .topbar { grid-column: 1/-1; display: flex; align-items: center; gap: 14px; padding: 0 20px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .topbar-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -0.3px; }
+    .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .topbar-sub { color: var(--muted); font-size: 12px; margin-left: 4px; }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .status-label { font-size: 12px; color: var(--muted); }
+    .model-badge { background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 3px 10px; font-size: 11px; color: var(--accent); font-weight: 600; }
+
+    /* ── Sidebar ── */
+    .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 16px 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .sidebar-section { padding: 6px 16px 2px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 600; margin-top: 10px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 16px; cursor: pointer; border-radius: 0; transition: background 0.15s; font-size: 13px; color: var(--muted); border-left: 3px solid transparent; }
+    .nav-item:hover { background: var(--surface2); color: var(--text); }
+    .nav-item.active { background: rgba(59,130,246,0.12); color: var(--accent); border-left-color: var(--accent); }
+    .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+    .nav-badge { margin-left: auto; background: var(--accent); color: #fff; border-radius: 10px; padding: 1px 7px; font-size: 10px; font-weight: 700; }
+
+    /* ── Main ── */
+    .main { overflow: hidden; display: flex; flex-direction: column; background: var(--bg); }
+    .panel { display: none; flex-direction: column; height: 100%; overflow: hidden; }
+    .panel.active { display: flex; }
+
+    /* ── Page header ── */
+    .page-header { padding: 20px 24px 0; flex-shrink: 0; }
+    .page-title { font-size: 20px; font-weight: 700; }
+    .page-desc { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+    /* ── Cards grid ── */
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; padding: 20px 24px; flex-shrink: 0; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-value { font-size: 26px; font-weight: 700; margin: 4px 0 2px; }
+    .stat-change { font-size: 12px; }
+    .up   { color: var(--green); }
+    .down { color: var(--red); }
+    .neutral { color: var(--muted); }
+
+    /* ── Chat panel ── */
+    .chat-container { display: flex; flex-direction: column; flex: 1; overflow: hidden; padding: 0 24px 20px; }
+    .mode-tabs { display: flex; gap: 6px; flex-shrink: 0; padding: 14px 0 12px; flex-wrap: wrap; }
+    .mode-tab { padding: 6px 14px; border-radius: 20px; font-size: 12px; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--muted); transition: all 0.15s; font-weight: 500; }
+    .mode-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .mode-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 4px 2px; scroll-behavior: smooth; }
+    .chat-messages::-webkit-scrollbar { width: 4px; }
+    .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    .msg { display: flex; gap: 12px; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .msg-avatar { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; }
+    .msg.user .msg-avatar { background: var(--accent2); }
+    .msg.assistant .msg-avatar { background: linear-gradient(135deg, var(--accent), var(--cyan)); }
+    .msg-body { flex: 1; }
+    .msg-name { font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .msg-content { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; line-height: 1.7; font-size: 13.5px; white-space: pre-wrap; word-break: break-word; }
+    .msg.user .msg-content { background: rgba(59,130,246,0.1); border-color: rgba(59,130,246,0.3); }
+    .msg-content h3 { font-size: 14px; margin: 10px 0 4px; color: var(--accent); }
+    .msg-content strong { color: var(--text); }
+    .thinking { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; padding: 10px 0; }
+    .dot-anim span { display: inline-block; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: bounce 1.2s infinite; }
+    .dot-anim span:nth-child(2) { animation-delay: 0.2s; }
+    .dot-anim span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce { 0%,80%,100% { transform: scale(0); } 40% { transform: scale(1); } }
+    .chat-input-row { display: flex; gap: 10px; padding-top: 14px; flex-shrink: 0; }
+    .chat-input { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; color: var(--text); font-size: 13.5px; font-family: var(--font); resize: none; outline: none; transition: border-color 0.15s; line-height: 1.5; min-height: 44px; max-height: 120px; }
+    .chat-input:focus { border-color: var(--accent); }
+    .chat-input::placeholder { color: var(--muted); }
+    .send-btn { background: var(--accent); border: none; border-radius: 10px; padding: 10px 18px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.15s; flex-shrink: 0; }
+    .send-btn:hover { background: #2563eb; }
+    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .quick-prompts { display: flex; gap: 8px; padding-bottom: 10px; flex-wrap: wrap; flex-shrink: 0; }
+    .quick-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px; font-size: 11.5px; cursor: pointer; color: var(--muted); transition: all 0.15s; white-space: nowrap; }
+    .quick-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Competitor panel ── */
+    .form-panel { flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 20px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+    .card-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+    .card-body { padding: 18px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .form-control { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; color: var(--text); font-size: 13px; font-family: var(--font); outline: none; transition: border-color 0.15s; }
+    .form-control:focus { border-color: var(--accent); }
+    .form-control::placeholder { color: var(--muted); }
+    textarea.form-control { resize: vertical; min-height: 80px; line-height: 1.6; }
+    .btn { padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary { background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .result-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 16px; min-height: 80px; white-space: pre-wrap; font-size: 13.5px; line-height: 1.8; color: var(--text); display: none; }
+    .result-box.show { display: block; }
+    .spinner { display: none; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; padding: 8px 0; }
+    .spinner.show { display: flex; }
+
+    /* ── Trend panel ── */
+    .trend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .trend-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+    .trend-tag { font-size: 10px; border-radius: 10px; padding: 2px 8px; display: inline-block; margin-bottom: 6px; font-weight: 600; }
+    .tag-high { background: rgba(248,81,73,0.15); color: var(--red); }
+    .tag-medium { background: rgba(210,153,34,0.15); color: var(--yellow); }
+    .tag-low { background: rgba(63,185,80,0.15); color: var(--green); }
+    .tag-short { background: rgba(57,208,216,0.15); color: var(--cyan); }
+
+    /* ── Report panel ── */
+    .report-preview { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 20px; min-height: 200px; max-height: 500px; overflow-y: auto; white-space: pre-wrap; font-size: 13.5px; line-height: 1.9; display: none; }
+    .report-preview.show { display: block; }
+    .report-preview::-webkit-scrollbar { width: 4px; }
+    .report-preview::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* ── Sentiment panel ── */
+    .sentiment-meter { display: flex; align-items: center; gap: 12px; margin: 14px 0; }
+    .meter-track { flex: 1; height: 8px; background: var(--surface2); border-radius: 10px; overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--red), var(--yellow), var(--green)); transition: width 0.8s ease; }
+    .meter-label { font-size: 20px; font-weight: 700; color: var(--green); }
+
+    /* ── Welcome screen ── */
+    .welcome { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 10px; text-align: center; padding: 40px; }
+    .welcome-icon { font-size: 48px; margin-bottom: 8px; }
+    .welcome h2 { font-size: 22px; font-weight: 700; }
+    .welcome p { color: var(--muted); max-width: 400px; font-size: 14px; }
+    .welcome-chips { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+
+    /* ── Scrollbar global ── */
+    * { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .app { grid-template-columns: 1fr; grid-template-rows: 56px 48px 1fr; }
+      .sidebar { grid-row: 2; grid-column: 1; flex-direction: row; overflow-x: auto; padding: 0 8px; border-right: none; border-bottom: 1px solid var(--border); }
+      .sidebar-section { display: none; }
+      .nav-item { border-left: none; border-bottom: 3px solid transparent; white-space: nowrap; padding: 8px 12px; font-size: 12px; }
+      .nav-item.active { border-bottom-color: var(--accent); border-left-color: transparent; }
+      .form-row { grid-template-columns: 1fr; }
+      .trend-grid { grid-template-columns: 1fr; }
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar-logo">
+      <div class="logo-icon">📊</div>
+      <span>Market Research AI</span>
+      <span class="topbar-sub">Powered by IBM Granite-4</span>
+    </div>
+    <div class="topbar-right">
+      <div class="status-dot" id="statusDot"></div>
+      <span class="status-label" id="statusLabel">Ready</span>
+      <span class="model-badge">ibm/granite-4-h-small</span>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-section">Research</div>
+    <div class="nav-item active" data-panel="chat">
+      <span class="nav-icon">💬</span> AI Research Chat
+    </div>
+    <div class="nav-item" data-panel="insights">
+      <span class="nav-icon">⚡</span> Quick Insights
+    </div>
+    <div class="sidebar-section">Analysis</div>
+    <div class="nav-item" data-panel="competitor">
+      <span class="nav-icon">🏢</span> Competitor Analysis
+    </div>
+    <div class="nav-item" data-panel="trends">
+      <span class="nav-icon">📈</span> Trend Forecaster
+    </div>
+    <div class="nav-item" data-panel="sentiment">
+      <span class="nav-icon">💡</span> Sentiment Analyzer
+    </div>
+    <div class="sidebar-section">Output</div>
+    <div class="nav-item" data-panel="report">
+      <span class="nav-icon">📄</span> Report Generator
+    </div>
+    <div class="nav-item" data-panel="dashboard">
+      <span class="nav-icon">🗂️</span> Dashboard
+    </div>
+  </nav>
+
+  <!-- Main content -->
+  <main class="main">
+
+    <!-- ═══════════════════════════════════ CHAT PANEL ═══════════════════ -->
+    <div class="panel active" id="panel-chat">
+      <div class="page-header">
+        <div class="page-title">AI Research Chat</div>
+        <div class="page-desc">Ask anything about markets, competitors, trends, or strategy</div>
+      </div>
+      <div class="chat-container">
+        <div class="mode-tabs">
+          <div class="mode-tab active" data-mode="general">🌐 General</div>
+          <div class="mode-tab" data-mode="competitor">🏢 Competitor</div>
+          <div class="mode-tab" data-mode="trend">📈 Trends</div>
+          <div class="mode-tab" data-mode="sentiment">💡 Sentiment</div>
+          <div class="mode-tab" data-mode="report">📄 Report</div>
+        </div>
+        <div class="quick-prompts" id="quickPrompts">
+          <span class="quick-chip" data-prompt="What are the top 5 emerging market trends in AI/ML for 2025?">AI/ML trends 2025</span>
+          <span class="quick-chip" data-prompt="Analyze the competitive landscape of the electric vehicle market">EV market landscape</span>
+          <span class="quick-chip" data-prompt="What are the key growth opportunities in the SaaS market right now?">SaaS opportunities</span>
+          <span class="quick-chip" data-prompt="How is consumer behavior shifting in e-commerce post-pandemic?">E-commerce shifts</span>
+          <span class="quick-chip" data-prompt="What are the biggest risks facing fintech startups in 2025?">Fintech risks</span>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="msg assistant">
+            <div class="msg-avatar">🤖</div>
+            <div class="msg-body">
+              <div class="msg-name">Market Research AI · IBM Granite-4</div>
+              <div class="msg-content">Hello! I'm your Intelligent Market Research Assistant powered by IBM Granite-4.
+
+I can help you with:
+• 📊 <strong>Market Analysis</strong> — industry overviews, market sizing, growth forecasts
+• 🏢 <strong>Competitor Intelligence</strong> — SWOT, positioning, strategic gaps
+• 📈 <strong>Trend Forecasting</strong> — emerging trends, disruptions, signals to watch
+• 💡 <strong>Sentiment Analysis</strong> — customer feedback, brand perception, pain points
+• 📄 <strong>Report Generation</strong> — executive-ready market research reports
+
+Select a mode above or use the quick chips to get started. What market challenge can I help you solve?</div>
+            </div>
+          </div>
+        </div>
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="chatInput" placeholder="Ask about market trends, competitors, opportunities..." rows="1"></textarea>
+          <button class="send-btn" id="sendBtn">Send ↑</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ QUICK INSIGHTS ══════════════ -->
+    <div class="panel" id="panel-insights">
+      <div class="page-header">
+        <div class="page-title">⚡ Quick Market Insights</div>
+        <div class="page-desc">Get rapid, high-value insights on any market topic in seconds</div>
+      </div>
+      <div class="form-panel">
+        <div class="card">
+          <div class="card-header">🔍 Enter Research Topic</div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="form-group">
+              <label>Market / Topic / Industry</label>
+              <input class="form-control" id="insightQuery" placeholder="e.g. Generative AI in healthcare, DTC brands, Climate tech..." />
+            </div>
+            <button class="btn btn-primary" id="insightBtn" style="align-self:flex-start;">Generate Insights ⚡</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">📌 Insights</div>
+          <div class="card-body">
+            <div class="spinner" id="insightSpinner">
+              <div class="dot-anim"><span></span><span></span><span></span></div>
+              Generating insights with IBM Granite-4...
+            </div>
+            <div class="result-box" id="insightResult"></div>
+            <div style="color:var(--muted);font-size:13px;" id="insightPlaceholder">Enter a topic above and click "Generate Insights".</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ COMPETITOR PANEL ════════════ -->
+    <div class="panel" id="panel-competitor">
+      <div class="page-header">
+        <div class="page-title">🏢 Competitor Analysis</div>
+        <div class="page-desc">Deep-dive competitive intelligence with SWOT and strategic recommendations</div>
+      </div>
+      <div class="form-panel">
+        <div class="card">
+          <div class="card-header">🎯 Analysis Parameters</div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Company / Competitor Name</label>
+                <input class="form-control" id="companyName" placeholder="e.g. Tesla, Shopify, OpenAI..." />
+              </div>
+              <div class="form-group">
+                <label>Your Industry / Context</label>
+                <input class="form-control" id="companyContext" placeholder="e.g. EV market, e-commerce SaaS..." />
+              </div>
+            </div>
+            <button class="btn btn-primary" id="competitorBtn" style="align-self:flex-start;">Analyze Competitor 🔍</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">📊 Competitive Intelligence Report</div>
+          <div class="card-body">
+            <div class="spinner" id="competitorSpinner">
+              <div class="dot-anim"><span></span><span></span><span></span></div>
+              Generating competitive analysis...
+            </div>
+            <div class="result-box" id="competitorResult"></div>
+            <div style="color:var(--muted);font-size:13px;" id="competitorPlaceholder">Fill in the form above to generate a competitive intelligence report.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ TRENDS PANEL ════════════════ -->
+    <div class="panel" id="panel-trends">
+      <div class="page-header">
+        <div class="page-title">📈 Market Trend Forecaster</div>
+        <div class="page-desc">Identify emerging trends, disruptions, and strategic signals</div>
+      </div>
+      <div class="form-panel">
+        <div class="card">
+          <div class="card-header">🌍 Trend Parameters</div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Industry / Sector</label>
+                <input class="form-control" id="trendIndustry" placeholder="e.g. HealthTech, FinTech, EdTech..." />
+              </div>
+              <div class="form-group">
+                <label>Region / Market</label>
+                <input class="form-control" id="trendRegion" placeholder="e.g. Global, North America, APAC..." />
+              </div>
+            </div>
+            <button class="btn btn-primary" id="trendBtn" style="align-self:flex-start;">Forecast Trends 📈</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">🔮 Trend Forecast</div>
+          <div class="card-body">
+            <div class="spinner" id="trendSpinner">
+              <div class="dot-anim"><span></span><span></span><span></span></div>
+              Forecasting market trends...
+            </div>
+            <div class="result-box" id="trendResult"></div>
+            <div style="color:var(--muted);font-size:13px;" id="trendPlaceholder">Enter an industry and region to forecast trends.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ SENTIMENT PANEL ═════════════ -->
+    <div class="panel" id="panel-sentiment">
+      <div class="page-header">
+        <div class="page-title">💡 Consumer Sentiment Analyzer</div>
+        <div class="page-desc">Analyze customer feedback, reviews, and brand perception</div>
+      </div>
+      <div class="form-panel">
+        <div class="card">
+          <div class="card-header">📝 Input Feedback</div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="form-group">
+              <label>Brand / Product Name</label>
+              <input class="form-control" id="sentimentBrand" placeholder="e.g. Netflix, iPhone 16, Notion..." />
+            </div>
+            <div class="form-group">
+              <label>Customer Feedback / Reviews (paste text below)</label>
+              <textarea class="form-control" id="sentimentFeedback" style="min-height:120px;" placeholder="Paste customer reviews, social media comments, support tickets, survey responses..."></textarea>
+            </div>
+            <button class="btn btn-primary" id="sentimentBtn" style="align-self:flex-start;">Analyze Sentiment 💡</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">📊 Sentiment Report</div>
+          <div class="card-body">
+            <div class="spinner" id="sentimentSpinner">
+              <div class="dot-anim"><span></span><span></span><span></span></div>
+              Analyzing sentiment...
+            </div>
+            <div class="result-box" id="sentimentResult"></div>
+            <div style="color:var(--muted);font-size:13px;" id="sentimentPlaceholder">Paste customer feedback and click "Analyze Sentiment".</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ REPORT PANEL ════════════════ -->
+    <div class="panel" id="panel-report">
+      <div class="page-header">
+        <div class="page-title">📄 Market Research Report Generator</div>
+        <div class="page-desc">Generate comprehensive, executive-ready research reports</div>
+      </div>
+      <div class="form-panel">
+        <div class="card">
+          <div class="card-header">📋 Report Parameters</div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="form-group">
+              <label>Report Topic</label>
+              <input class="form-control" id="reportTopic" placeholder="e.g. Global AI Infrastructure Market 2025-2030" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Industry</label>
+                <input class="form-control" id="reportIndustry" placeholder="e.g. Artificial Intelligence" />
+              </div>
+              <div class="form-group">
+                <label>Scope / Focus</label>
+                <input class="form-control" id="reportScope" placeholder="e.g. North America, SMBs, Enterprise" />
+              </div>
+            </div>
+            <button class="btn btn-primary" id="reportBtn" style="align-self:flex-start;">Generate Report 📄</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" style="justify-content:space-between;">
+            <span>📑 Report Preview</span>
+            <button class="btn btn-secondary" id="copyReportBtn" style="font-size:11px;padding:4px 12px;display:none;">Copy Report</button>
+          </div>
+          <div class="card-body">
+            <div class="spinner" id="reportSpinner">
+              <div class="dot-anim"><span></span><span></span><span></span></div>
+              Generating your market research report...
+            </div>
+            <div class="report-preview" id="reportResult"></div>
+            <div style="color:var(--muted);font-size:13px;" id="reportPlaceholder">Fill in the report parameters and click "Generate Report".</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ DASHBOARD ═══════════════════ -->
+    <div class="panel" id="panel-dashboard">
+      <div class="page-header">
+        <div class="page-title">🗂️ Research Dashboard</div>
+        <div class="page-desc">Overview of your market research activity and saved insights</div>
+      </div>
+      <div class="cards-grid">
+        <div class="stat-card">
+          <div class="stat-label">Analyses Run</div>
+          <div class="stat-value" id="stat-analyses">0</div>
+          <div class="stat-change neutral">This session</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Reports Generated</div>
+          <div class="stat-value" id="stat-reports">0</div>
+          <div class="stat-change neutral">This session</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Chat Messages</div>
+          <div class="stat-value" id="stat-messages">1</div>
+          <div class="stat-change up">↑ Active</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Model</div>
+          <div class="stat-value" style="font-size:14px;margin-top:6px;">Granite-4</div>
+          <div class="stat-change up">● Online</div>
+        </div>
+      </div>
+      <div style="padding:0 24px 20px;display:flex;flex-direction:column;gap:14px;flex:1;overflow-y:auto;">
+        <div class="card">
+          <div class="card-header">📌 Suggested Research Workflows</div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 16px;cursor:pointer;" class="workflow-item" data-workflow="1">
+              <div style="font-weight:600;font-size:13px;">🏢 Full Competitor Deep-Dive</div>
+              <div style="color:var(--muted);font-size:12px;margin-top:2px;">Competitor Analysis → Trend Forecast → Report Generation</div>
+            </div>
+            <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 16px;cursor:pointer;" class="workflow-item" data-workflow="2">
+              <div style="font-weight:600;font-size:13px;">💡 Customer Insights Pipeline</div>
+              <div style="color:var(--muted);font-size:12px;margin-top:2px;">Sentiment Analysis → Market Positioning → Strategic Report</div>
+            </div>
+            <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 16px;cursor:pointer;" class="workflow-item" data-workflow="3">
+              <div style="font-weight:600;font-size:13px;">📈 Market Entry Assessment</div>
+              <div style="color:var(--muted);font-size:12px;margin-top:2px;">Trend Forecasting → Quick Insights → Full Market Report</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">🕐 Recent Activity</div>
+          <div class="card-body">
+            <div id="activityLog" style="display:flex;flex-direction:column;gap:8px;">
+              <div style="color:var(--muted);font-size:13px;">No activity yet. Start by using the AI Research Chat or one of the analysis tools.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // ── State ─────────────────────────────────────────────────────────────────
+  const state = {
+    chatMode: 'general',
+    chatHistory: [],
+    stats: { analyses: 0, reports: 0, messages: 1 },
+    activityLog: [],
+  };
+
+  // ── Navigation ────────────────────────────────────────────────────────────
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      item.classList.add('active');
+      document.getElementById('panel-' + item.dataset.panel).classList.add('active');
+    });
+  });
+
+  // ── Mode tabs ─────────────────────────────────────────────────────────────
+  document.querySelectorAll('.mode-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      state.chatMode = tab.dataset.mode;
+    });
+  });
+
+  // ── Quick chips ───────────────────────────────────────────────────────────
+  document.querySelectorAll('.quick-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.getElementById('chatInput').value = chip.dataset.prompt;
+      sendChat();
+    });
+  });
+
+  // ── Chat ──────────────────────────────────────────────────────────────────
+  const chatInput = document.getElementById('chatInput');
+  const sendBtn   = document.getElementById('sendBtn');
+
+  chatInput.addEventListener('input', () => {
+    chatInput.style.height = 'auto';
+    chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
+  });
+
+  chatInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+  });
+  sendBtn.addEventListener('click', sendChat);
+
+  function sendChat() {
+    const text = chatInput.value.trim();
+    if (!text) return;
+    chatInput.value = '';
+    chatInput.style.height = 'auto';
+
+    appendMsg('user', text);
+    state.chatHistory.push({ role: 'user', content: text });
+    state.stats.messages++;
+    updateStats();
+
+    sendBtn.disabled = true;
+    const thinkingEl = appendThinking();
+
+    fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: state.chatHistory, mode: state.chatMode }),
+    })
+    .then(r => r.json())
+    .then(data => {
+      thinkingEl.remove();
+      const reply = data.reply || data.error || 'No response.';
+      appendMsg('assistant', reply);
+      state.chatHistory.push({ role: 'assistant', content: reply });
+      state.stats.messages++;
+      state.stats.analyses++;
+      updateStats();
+      logActivity('chat', `Chat: "${text.substring(0, 50)}..."`);
+    })
+    .catch(err => {
+      thinkingEl.remove();
+      appendMsg('assistant', '⚠️ Error connecting to backend. Make sure app.py is running on port 5000.\n\nError: ' + err.message);
+    })
+    .finally(() => { sendBtn.disabled = false; });
+  }
+
+  function appendMsg(role, content) {
+    const el = document.createElement('div');
+    el.className = 'msg ' + role;
+    el.innerHTML = `
+      <div class="msg-avatar">${role === 'user' ? '👤' : '🤖'}</div>
+      <div class="msg-body">
+        <div class="msg-name">${role === 'user' ? 'You' : 'Market Research AI · IBM Granite-4'}</div>
+        <div class="msg-content">${escHtml(content)}</div>
+      </div>`;
+    document.getElementById('chatMessages').appendChild(el);
+    el.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    return el;
+  }
+
+  function appendThinking() {
+    const el = document.createElement('div');
+    el.className = 'thinking';
+    el.innerHTML = `<div class="dot-anim"><span></span><span></span><span></span></div> IBM Granite-4 is analyzing...`;
+    document.getElementById('chatMessages').appendChild(el);
+    el.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    return el;
+  }
+
+  // ── Quick Insights ────────────────────────────────────────────────────────
+  document.getElementById('insightBtn').addEventListener('click', () => {
+    const q = document.getElementById('insightQuery').value.trim();
+    if (!q) return;
+    callAPI('/api/quick-insights', { query: q }, 'insightSpinner', 'insightResult', 'insightPlaceholder', d => d.insights, 'insight');
+  });
+
+  // ── Competitor ────────────────────────────────────────────────────────────
+  document.getElementById('competitorBtn').addEventListener('click', () => {
+    const company = document.getElementById('companyName').value.trim();
+    const context = document.getElementById('companyContext').value.trim();
+    if (!company) return;
+    callAPI('/api/analyze/competitor', { company, context }, 'competitorSpinner', 'competitorResult', 'competitorPlaceholder', d => d.analysis, 'competitor');
+  });
+
+  // ── Trends ────────────────────────────────────────────────────────────────
+  document.getElementById('trendBtn').addEventListener('click', () => {
+    const industry = document.getElementById('trendIndustry').value.trim();
+    const region   = document.getElementById('trendRegion').value.trim() || 'Global';
+    if (!industry) return;
+    callAPI('/api/analyze/trends', { industry, region }, 'trendSpinner', 'trendResult', 'trendPlaceholder', d => d.trends, 'trend');
+  });
+
+  // ── Sentiment ─────────────────────────────────────────────────────────────
+  document.getElementById('sentimentBtn').addEventListener('click', () => {
+    const brand    = document.getElementById('sentimentBrand').value.trim();
+    const feedback = document.getElementById('sentimentFeedback').value.trim();
+    if (!feedback) return;
+    callAPI('/api/analyze/sentiment', { brand, feedback }, 'sentimentSpinner', 'sentimentResult', 'sentimentPlaceholder', d => d.sentiment, 'sentiment');
+  });
+
+  // ── Report ────────────────────────────────────────────────────────────────
+  document.getElementById('reportBtn').addEventListener('click', () => {
+    const topic    = document.getElementById('reportTopic').value.trim();
+    const industry = document.getElementById('reportIndustry').value.trim();
+    const scope    = document.getElementById('reportScope').value.trim();
+    if (!topic) return;
+    callAPI('/api/report/generate', { topic, industry, scope }, 'reportSpinner', 'reportResult', 'reportPlaceholder', d => d.report, 'report');
+    document.getElementById('copyReportBtn').style.display = 'inline-block';
+  });
+
+  document.getElementById('copyReportBtn').addEventListener('click', () => {
+    const text = document.getElementById('reportResult').textContent;
+    navigator.clipboard.writeText(text);
+    document.getElementById('copyReportBtn').textContent = '✓ Copied!';
+    setTimeout(() => { document.getElementById('copyReportBtn').textContent = 'Copy Report'; }, 2000);
+  });
+
+  // ── Workflow cards ────────────────────────────────────────────────────────
+  document.querySelectorAll('.workflow-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      const targets = { '1': 'competitor', '2': 'sentiment', '3': 'trends' };
+      const target = targets[item.dataset.workflow];
+      document.querySelector(`[data-panel="${target}"]`).classList.add('active');
+      document.getElementById('panel-' + target).classList.add('active');
+    });
+  });
+
+  // ── Generic API caller ────────────────────────────────────────────────────
+  function callAPI(url, body, spinnerId, resultId, placeholderId, extractor, type) {
+    setStatus('loading');
+    document.getElementById(spinnerId).classList.add('show');
+    document.getElementById(resultId).classList.remove('show');
+    document.getElementById(placeholderId).style.display = 'none';
+
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    .then(r => r.json())
+    .then(data => {
+      const content = extractor(data) || data.error || 'No result.';
+      document.getElementById(resultId).textContent = content;
+      document.getElementById(resultId).classList.add('show');
+      if (type === 'report') state.stats.reports++;
+      else state.stats.analyses++;
+      updateStats();
+      setStatus('ready');
+      logActivity(type, `${type.charAt(0).toUpperCase() + type.slice(1)}: ${JSON.stringify(body).substring(0, 60)}`);
+    })
+    .catch(err => {
+      document.getElementById(resultId).textContent = '⚠️ Error: ' + err.message + '\n\nMake sure app.py is running on port 5000.';
+      document.getElementById(resultId).classList.add('show');
+      setStatus('error');
+    })
+    .finally(() => {
+      document.getElementById(spinnerId).classList.remove('show');
+    });
+  }
+
+  // ── Utilities ─────────────────────────────────────────────────────────────
+  function escHtml(t) {
+    return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  }
+
+  function setStatus(s) {
+    const dot   = document.getElementById('statusDot');
+    const label = document.getElementById('statusLabel');
+    const map   = { ready: ['#3fb950','Ready'], loading: ['#d29922','Analyzing...'], error: ['#f85149','Error'] };
+    dot.style.background = map[s][0];
+    label.textContent    = map[s][1];
+    if (s !== 'loading') setTimeout(() => setStatus('ready'), 3000);
+  }
+
+  function updateStats() {
+    document.getElementById('stat-analyses').textContent = state.stats.analyses;
+    document.getElementById('stat-reports').textContent  = state.stats.reports;
+    document.getElementById('stat-messages').textContent = state.stats.messages;
+  }
+
+  function logActivity(type, desc) {
+    const icons = { chat:'💬', insight:'⚡', competitor:'🏢', trend:'📈', sentiment:'💡', report:'📄' };
+    const now = new Date().toLocaleTimeString();
+    state.activityLog.unshift({ type, desc, time: now });
+    if (state.activityLog.length > 10) state.activityLog.pop();
+
+    const log = document.getElementById('activityLog');
+    log.innerHTML = state.activityLog.map(a => `
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:16px;">${icons[a.type]||'•'}</span>
+        <span style="flex:1;font-size:12.5px;color:var(--text);">${escHtml(a.desc)}</span>
+        <span style="font-size:11px;color:var(--muted);">${a.time}</span>
+      </div>`).join('');
+  }
+</script>
+</body>
+</html>

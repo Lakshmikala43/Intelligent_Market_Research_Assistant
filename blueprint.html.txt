@@ -1,0 +1,475 @@
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;background:#f7f8fa;color:#1f2328;font-size:13.5px;line-height:1.6;padding:28px 20px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+
+/* Header */
+.hero{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:6px}
+.hero h1{font-size:20px;font-weight:800;letter-spacing:-0.4px}
+.hero p{color:#57606a;font-size:13px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.pill{display:inline-block;border-radius:20px;padding:3px 11px;font-size:11px;font-weight:600}
+.p-blue{background:#eff6ff;color:#3b82d4;border:1px solid #bfdbfe}
+.p-purple{background:#f5f3ff;color:#7c5cd8;border:1px solid #ddd6fe}
+.p-green{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
+.p-yellow{background:#fffbeb;color:#b45309;border:1px solid #fde68a}
+.p-red{background:#fff1f2;color:#be123c;border:1px solid #fecdd3}
+
+/* Section */
+.section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#57606a;margin-bottom:8px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden}
+.card-hdr{padding:11px 16px;border-bottom:1px solid #e5e7eb;font-weight:700;font-size:13px;background:#f7f8fa;display:flex;align-items:center;gap:8px;color:#1f2328}
+.card-body{padding:16px}
+
+/* Data flow */
+.flow-row{display:flex;align-items:stretch;gap:0}
+.flow-box{flex:1;background:#f7f8fa;border:1px solid #e5e7eb;padding:12px 10px;text-align:center;display:flex;flex-direction:column;gap:4px;position:relative}
+.flow-box:first-child{border-radius:8px 0 0 8px}
+.flow-box:last-child{border-radius:0 8px 8px 0}
+.flow-box .fb-icon{font-size:20px}
+.flow-box .fb-title{font-size:12px;font-weight:700;color:#1f2328}
+.flow-box .fb-sub{font-size:10.5px;color:#57606a}
+.flow-arrow-col{display:flex;align-items:center;justify-content:center;width:28px;flex-shrink:0;color:#57606a;font-size:16px;font-weight:300}
+
+/* 3-col grid */
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:8px;padding:12px 14px}
+.box-title{font-size:12px;font-weight:700;color:#1f2328;margin-bottom:4px}
+.box-desc{font-size:11.5px;color:#57606a;line-height:1.5}
+.box-tag{font-size:10px;font-weight:600;border-radius:4px;padding:1px 6px;display:inline-block;margin-top:5px}
+.bt-blue{background:#eff6ff;color:#3b82d4}
+.bt-purple{background:#f5f3ff;color:#7c5cd8}
+.bt-green{background:#f0fdf4;color:#16a34a}
+.bt-yellow{background:#fffbeb;color:#b45309}
+.bt-red{background:#fff1f2;color:#be123c}
+.bt-grey{background:#f3f4f6;color:#374151}
+
+/* API table */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;padding:8px 12px;background:#f7f8fa;border-bottom:1px solid #e5e7eb;font-weight:600;color:#57606a;font-size:11px;text-transform:uppercase;letter-spacing:0.4px}
+td{padding:8px 12px;border-bottom:1px solid #f0f0f0;vertical-align:top}
+tr:last-child td{border-bottom:none}
+code{background:#f0f0f0;border-radius:4px;padding:1px 5px;font-family:monospace;font-size:11.5px}
+.method{border-radius:4px;padding:2px 7px;font-size:10px;font-weight:700}
+.m-post{background:#eff6ff;color:#3b82d4}
+.m-get{background:#f0fdf4;color:#16a34a}
+
+/* Layers */
+.layer{display:flex;align-items:stretch;gap:10px;margin-bottom:6px}
+.layer-label{width:96px;flex-shrink:0;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;font-size:11px;font-weight:600;color:#57606a;text-align:right}
+.layer-content{flex:1;border-radius:8px;padding:11px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lc-blue{background:#eff6ff;border:1px solid #bfdbfe}
+.lc-purple{background:#f5f3ff;border:1px solid #ddd6fe}
+.lc-green{background:#f0fdf4;border:1px solid #bbf7d0}
+.lc-yellow{background:#fffbeb;border:1px solid #fde68a}
+.lc-grey{background:#f7f8fa;border:1px solid #e5e7eb}
+.lc-item{font-size:12px;font-weight:500;color:#1f2328}
+.lc-sep{color:#d1d5db;font-size:14px}
+.layer-line{width:2px;background:#e5e7eb;align-self:stretch;margin:0 47px;flex-shrink:0}
+
+/* Prompt table */
+.prompt-row{display:grid;grid-template-columns:120px 1fr;gap:0;border-bottom:1px solid #f0f0f0}
+.prompt-row:last-child{border-bottom:none}
+.pr-key{padding:9px 12px;font-size:12px;font-weight:600;color:#3b82d4;background:#f7f8fa;border-right:1px solid #f0f0f0;font-family:monospace}
+.pr-val{padding:9px 12px;font-size:12px;color:#57606a;line-height:1.5}
+
+/* Token flow */
+.token-flow{display:flex;flex-direction:column;gap:8px}
+.tf-step{display:flex;align-items:flex-start;gap:10px}
+.tf-num{width:22px;height:22px;border-radius:50%;background:#3b82d4;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.tf-body strong{font-size:12.5px;display:block}
+.tf-body span{font-size:12px;color:#57606a}
+
+/* SVG diagram */
+svg text{font-family:-apple-system,"Segoe UI",system-ui,sans-serif}
+
+footer{text-align:center;font-size:11px;color:#9ca3af;padding-top:16px;border-top:1px solid #e5e7eb;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  
+  <div class="hero">
+    <h1>📊 Intelligent Market Research Assistant</h1>
+    <p>Full system architecture &amp; blueprint — IBM Granite-4 · watsonx.ai · Flask · Vanilla JS</p>
+    <div class="pills">
+      <span class="pill p-blue">Flask 3.0 Backend</span>
+      <span class="pill p-purple">IBM Granite-4 LLM</span>
+      <span class="pill p-green">Single-Page Frontend</span>
+      <span class="pill p-yellow">IAM Token Auth</span>
+      <span class="pill p-red">6 REST Endpoints</span>
+    </div>
+  </div>
+
+  
+  <div>
+    <div class="section-title">System Data Flow</div>
+    <div class="card">
+      <div class="card-hdr">🔄 End-to-End Request Lifecycle</div>
+      <div class="card-body">
+        <div class="flow-row">
+          <div class="flow-box">
+            <div class="fb-icon">🖥️</div>
+            <div class="fb-title">Browser UI</div>
+            <div class="fb-sub">index.html<br />Vanilla JS</div>
+          </div>
+          <div class="flow-arrow-col">→</div>
+          <div class="flow-box">
+            <div class="fb-icon">🐍</div>
+            <div class="fb-title">Flask Server</div>
+            <div class="fb-sub">app.py<br />port 5000</div>
+          </div>
+          <div class="flow-arrow-col">→</div>
+          <div class="flow-box">
+            <div class="fb-icon">🔑</div>
+            <div class="fb-title">IAM Auth</div>
+            <div class="fb-sub">iam.cloud.ibm.com<br />Token cache</div>
+          </div>
+          <div class="flow-arrow-col">→</div>
+          <div class="flow-box">
+            <div class="fb-icon">🤖</div>
+            <div class="fb-title">Granite-4</div>
+            <div class="fb-sub">eu-de.ml.cloud.ibm.com<br />watsonx.ai</div>
+          </div>
+          <div class="flow-arrow-col">←</div>
+          <div class="flow-box">
+            <div class="fb-icon">📤</div>
+            <div class="fb-title">JSON Response</div>
+            <div class="fb-sub">Structured insight<br />rendered in UI</div>
+          </div>
+        </div>
+        <div style="margin-top:14px;background:#f7f8fa;border:1px solid #e5e7eb;border-radius:8px;padding:12px 16px">
+          <div style="font-size:11px;font-weight:700;color:#57606a;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Detailed Flow</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;gap:8px;align-items:center;font-size:12px"><span style="background:#3b82d4;color:#fff;border-radius:4px;padding:1px 7px;font-size:10px;font-weight:700;flex-shrink:0">1</span> User fills form / sends chat message in <code>index.html</code></div>
+            <div style="display:flex;gap:8px;align-items:center;font-size:12px"><span style="background:#3b82d4;color:#fff;border-radius:4px;padding:1px 7px;font-size:10px;font-weight:700;flex-shrink:0">2</span> JS <code>fetch()</code> POSTs JSON to Flask <code>/api/*</code> endpoint</div>
+            <div style="display:flex;gap:8px;align-items:center;font-size:12px"><span style="background:#3b82d4;color:#fff;border-radius:4px;padding:1px 7px;font-size:10px;font-weight:700;flex-shrink:0">3</span> Flask calls <code>get_iam_token()</code> — returns cached token or fetches a new one</div>
+            <div style="display:flex;gap:8px;align-items:center;font-size:12px"><span style="background:#3b82d4;color:#fff;border-radius:4px;padding:1px 7px;font-size:10px;font-weight:700;flex-shrink:0">4</span> <code>call_granite()</code> injects mode-specific system prompt + user messages into payload</div>
+            <div style="display:flex;gap:8px;align-items:center;font-size:12px"><span style="background:#3b82d4;color:#fff;border-radius:4px;padding:1px 7px;font-size:10px;font-weight:700;flex-shrink:0">5</span> IBM Granite-4 returns structured text response via watsonx REST API</div>
+            <div style="display:flex;gap:8px;align-items:center;font-size:12px"><span style="background:#3b82d4;color:#fff;border-radius:4px;padding:1px 7px;font-size:10px;font-weight:700;flex-shrink:0">6</span> Flask wraps in JSON, returns to browser; JS renders in appropriate panel</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div>
+    <div class="section-title">Layered Architecture</div>
+    <div class="card">
+      <div class="card-hdr">🗂️ 5-Layer Stack</div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:0">
+        <div class="layer">
+          <div class="layer-label">Presentation</div>
+          <div class="layer-content lc-blue">
+            <span class="lc-item">Top Bar</span><span class="lc-sep">·</span>
+            <span class="lc-item">Sidebar Nav</span><span class="lc-sep">·</span>
+            <span class="lc-item">7 Panels</span><span class="lc-sep">·</span>
+            <span class="lc-item">Chat UI</span><span class="lc-sep">·</span>
+            <span class="lc-item">Forms</span><span class="lc-sep">·</span>
+            <span class="lc-item">Dashboard Stats</span>
+          </div>
+        </div>
+        <div class="layer-line"></div>
+        <div class="layer">
+          <div class="layer-label">Client Logic</div>
+          <div class="layer-content lc-purple">
+            <span class="lc-item">State mgmt (JS)</span><span class="lc-sep">·</span>
+            <span class="lc-item">fetch() API calls</span><span class="lc-sep">·</span>
+            <span class="lc-item">Mode switching</span><span class="lc-sep">·</span>
+            <span class="lc-item">Activity log</span><span class="lc-sep">·</span>
+            <span class="lc-item">Spinner / status</span>
+          </div>
+        </div>
+        <div class="layer-line"></div>
+        <div class="layer">
+          <div class="layer-label">API Gateway</div>
+          <div class="layer-content lc-green">
+            <span class="lc-item">Flask Routes</span><span class="lc-sep">·</span>
+            <span class="lc-item">CORS middleware</span><span class="lc-sep">·</span>
+            <span class="lc-item">Request parsing</span><span class="lc-sep">·</span>
+            <span class="lc-item">Error handling</span><span class="lc-sep">·</span>
+            <span class="lc-item">JSON serialisation</span>
+          </div>
+        </div>
+        <div class="layer-line"></div>
+        <div class="layer">
+          <div class="layer-label">AI Orchestration</div>
+          <div class="layer-content lc-yellow">
+            <span class="lc-item">Prompt engineering</span><span class="lc-sep">·</span>
+            <span class="lc-item">5 system prompts</span><span class="lc-sep">·</span>
+            <span class="lc-item">call_granite()</span><span class="lc-sep">·</span>
+            <span class="lc-item">Token caching</span><span class="lc-sep">·</span>
+            <span class="lc-item">Param tuning</span>
+          </div>
+        </div>
+        <div class="layer-line"></div>
+        <div class="layer">
+          <div class="layer-label">IBM Platform</div>
+          <div class="layer-content lc-grey">
+            <span class="lc-item">IAM identity token</span><span class="lc-sep">·</span>
+            <span class="lc-item">watsonx.ai REST</span><span class="lc-sep">·</span>
+            <span class="lc-item">ibm/granite-4-h-small</span><span class="lc-sep">·</span>
+            <span class="lc-item">eu-de region</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div>
+    <div class="section-title">Frontend Component Map</div>
+    <div class="card">
+      <div class="card-hdr">🖥️ index.html — 7 Panels</div>
+      <div class="card-body">
+        <div class="grid3" style="margin-bottom:10px">
+          <div class="box">
+            <div class="box-title">💬 AI Research Chat</div>
+            <div class="box-desc">Conversational interface with multi-turn history, 5 mode tabs, quick-prompt chips, and typing animation.</div>
+            <span class="box-tag bt-blue">Primary</span>
+          </div>
+          <div class="box">
+            <div class="box-title">⚡ Quick Insights</div>
+            <div class="box-desc">Single-field form → returns 5 rapid bullet-point insights on any market topic.</div>
+            <span class="box-tag bt-purple">Research</span>
+          </div>
+          <div class="box">
+            <div class="box-title">🏢 Competitor Analysis</div>
+            <div class="box-desc">Company + context inputs → SWOT report, market positioning, and 3 competitive advantages.</div>
+            <span class="box-tag bt-green">Analysis</span>
+          </div>
+          <div class="box">
+            <div class="box-title">📈 Trend Forecaster</div>
+            <div class="box-desc">Industry + region → top-5 macro trends with impact level and timeframe classification.</div>
+            <span class="box-tag bt-green">Analysis</span>
+          </div>
+          <div class="box">
+            <div class="box-title">💡 Sentiment Analyzer</div>
+            <div class="box-desc">Paste raw feedback → sentiment score, positive/negative themes, pain points, recommendations.</div>
+            <span class="box-tag bt-green">Analysis</span>
+          </div>
+          <div class="box">
+            <div class="box-title">📄 Report Generator</div>
+            <div class="box-desc">Topic + industry + scope → full executive-ready market research report with copy button.</div>
+            <span class="box-tag bt-yellow">Output</span>
+          </div>
+        </div>
+        <div class="box" style="background:#f0fdf4;border-color:#bbf7d0">
+          <div class="box-title">🗂️ Dashboard</div>
+          <div class="box-desc">Session stats (analyses run, reports, messages), suggested workflow shortcuts, live activity log. All updated in real-time via JS state object.</div>
+          <span class="box-tag bt-grey">Meta</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div>
+    <div class="section-title">Backend API Contracts</div>
+    <div class="card">
+      <div class="card-hdr">🔌 app.py — 6 REST Endpoints</div>
+      <div class="card-body" style="padding:0">
+        <table>
+          <thead><tr><th>Endpoint</th><th>Method</th><th>Request Body</th><th>Response Key</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>GET /</code></td>
+              <td><span class="method m-get">GET</span></td>
+              <td>—</td>
+              <td>Serves <code>index.html</code></td>
+            </tr>
+            <tr>
+              <td><code>/api/chat</code></td>
+              <td><span class="method m-post">POST</span></td>
+              <td><code>messages[]</code>, <code>mode</code></td>
+              <td><code>reply</code>, <code>mode</code></td>
+            </tr>
+            <tr>
+              <td><code>/api/quick-insights</code></td>
+              <td><span class="method m-post">POST</span></td>
+              <td><code>query</code></td>
+              <td><code>insights</code>, <code>query</code></td>
+            </tr>
+            <tr>
+              <td><code>/api/analyze/competitor</code></td>
+              <td><span class="method m-post">POST</span></td>
+              <td><code>company</code>, <code>context</code></td>
+              <td><code>analysis</code>, <code>company</code></td>
+            </tr>
+            <tr>
+              <td><code>/api/analyze/trends</code></td>
+              <td><span class="method m-post">POST</span></td>
+              <td><code>industry</code>, <code>region</code></td>
+              <td><code>trends</code>, <code>industry</code>, <code>region</code></td>
+            </tr>
+            <tr>
+              <td><code>/api/analyze/sentiment</code></td>
+              <td><span class="method m-post">POST</span></td>
+              <td><code>brand</code>, <code>feedback</code></td>
+              <td><code>sentiment</code>, <code>brand</code></td>
+            </tr>
+            <tr>
+              <td><code>/api/report/generate</code></td>
+              <td><span class="method m-post">POST</span></td>
+              <td><code>topic</code>, <code>industry</code>, <code>scope</code></td>
+              <td><code>report</code>, <code>topic</code>, <code>generated_at</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  
+  <div>
+    <div class="section-title">AI Prompt Engineering Layer</div>
+    <div class="card">
+      <div class="card-hdr">🧠 5 Specialist System Prompts (SYSTEM_PROMPTS)</div>
+      <div class="card-body" style="padding:0">
+        <div class="prompt-row">
+          <div class="pr-key">general</div>
+          <div class="pr-val">Elite Market Research Analyst — synthesizes data, identifies trends, delivers bullet-pointed insights + 2–3 action recommendations.</div>
+        </div>
+        <div class="prompt-row">
+          <div class="pr-key">competitor</div>
+          <div class="pr-val">Competitive Intelligence Specialist — SWOT analysis, market positioning, differentiation opportunities, exploitable gaps.</div>
+        </div>
+        <div class="prompt-row">
+          <div class="pr-key">trend</div>
+          <div class="pr-val">Market Trend Forecaster — classifies trends by timeframe (S/M/L), impact (H/M/L), confidence level + leading indicators.</div>
+        </div>
+        <div class="prompt-row">
+          <div class="pr-key">sentiment</div>
+          <div class="pr-val">Consumer Sentiment Analyst — positive/negative signals, key themes, NPS drivers, unmet needs, recommended responses.</div>
+        </div>
+        <div class="prompt-row">
+          <div class="pr-key">report</div>
+          <div class="pr-val">Strategic Report Writer — Exec Summary → Market Overview → Key Findings → Competitive Landscape → Opportunities &amp; Risks → Recommendations.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div>
+    <div class="section-title">IBM IAM Authentication Flow</div>
+    <div class="card">
+      <div class="card-hdr">🔑 Token Lifecycle in get_iam_token()</div>
+      <div class="card-body">
+        <div class="token-flow">
+          <div class="tf-step">
+            <div class="tf-num">1</div>
+            <div class="tf-body"><strong>Check cache</strong><span>If <code>_iam_token_cache["token"]</code> exists and expires in &gt;60s — return it immediately (no network call).</span></div>
+          </div>
+          <div class="tf-step">
+            <div class="tf-num">2</div>
+            <div class="tf-body"><strong>Request new token</strong><span>POST to <code>iam.cloud.ibm.com/identity/token</code> with <code>grant_type=apikey</code> and IBM API key.</span></div>
+          </div>
+          <div class="tf-step">
+            <div class="tf-num">3</div>
+            <div class="tf-body"><strong>Cache token + expiry</strong><span>Store <code>access_token</code> and compute <code>expires_at = now + expires_in</code> (default 3600s).</span></div>
+          </div>
+          <div class="tf-step">
+            <div class="tf-num">4</div>
+            <div class="tf-body"><strong>Inject as Bearer</strong><span><code>call_granite()</code> sets <code>Authorization: Bearer &lt;token&gt;</code> on every watsonx API call.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div>
+    <div class="section-title">Model Configuration</div>
+    <div class="card">
+      <div class="card-hdr">⚙️ Granite-4 Inference Parameters</div>
+      <div class="card-body">
+        <div class="grid2">
+          <div class="box">
+            <div class="box-title">Endpoint</div>
+            <div class="box-desc"><code>eu-de.ml.cloud.ibm.com</code><br />/ml/v1/text/chat?version=2023-05-29</div>
+          </div>
+          <div class="box">
+            <div class="box-title">Model ID</div>
+            <div class="box-desc"><code>ibm/granite-4-h-small</code><br />IBM Granite 4 — H-class Small</div>
+          </div>
+          <div class="box">
+            <div class="box-title">max_new_tokens</div>
+            <div class="box-desc"><code>1024</code> — enough for detailed reports without truncation</div>
+          </div>
+          <div class="box">
+            <div class="box-title">temperature / top_p</div>
+            <div class="box-desc"><code>0.7</code> / <code>0.9</code> — balanced creativity + factual grounding</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div>
+    <div class="section-title">File Structure</div>
+    <div class="card">
+      <div class="card-hdr">📁 Project Layout</div>
+      <div class="card-body">
+        <pre style="background:#f7f8fa;border:1px solid #e5e7eb;border-radius:8px;padding:14px;font-size:12.5px;font-family:monospace;color:#1f2328;line-height:1.9">tak6/
+├── app.py            ← Flask server · IAM auth · 6 endpoints · 5 prompts   (~230 lines)
+├── index.html        ← SPA dashboard · 7 panels · chat · forms · JS state  (~560 lines)
+├── requirements.txt  ← flask, flask-cors, requests                         (3 lines)
+└── README.md         ← Setup, endpoints, architecture summary</pre>
+      </div>
+    </div>
+  </div>
+
+  
+  <div>
+    <div class="section-title">Key Design Decisions</div>
+    <div class="card">
+      <div class="card-hdr">💡 Why This Architecture</div>
+      <div class="card-body">
+        <div class="grid2">
+          <div class="box">
+            <div class="box-title">No DB / No Build Step</div>
+            <div class="box-desc">All state lives in the JS session object. No webpack, no npm install — single <code>python app.py</code> runs everything.</div>
+            <span class="box-tag bt-green">Simplicity</span>
+          </div>
+          <div class="box">
+            <div class="box-title">IAM Token Cache</div>
+            <div class="box-desc">Avoids an IBM IAM round-trip on every user request. Token refreshes automatically 60s before expiry.</div>
+            <span class="box-tag bt-blue">Performance</span>
+          </div>
+          <div class="box">
+            <div class="box-title">Specialist System Prompts</div>
+            <div class="box-desc">Each research mode injects a distinct persona into Granite-4, producing structurally different, higher-quality outputs per use case.</div>
+            <span class="box-tag bt-purple">AI Quality</span>
+          </div>
+          <div class="box">
+            <div class="box-title">Multi-turn Chat History</div>
+            <div class="box-desc">The chat panel accumulates the full <code>messages[]</code> array and sends it on every turn, giving Granite-4 full context for follow-ups.</div>
+            <span class="box-tag bt-yellow">Context</span>
+          </div>
+          <div class="box">
+            <div class="box-title">Mode-scoped Endpoints</div>
+            <div class="box-desc">Separate routes per research task (competitor, trend, sentiment, report) allow independent prompt engineering and clean response shapes.</div>
+            <span class="box-tag bt-green">Modularity</span>
+          </div>
+          <div class="box">
+            <div class="box-title">CORS + Flask-CORS</div>
+            <div class="box-desc">Allows the frontend to be opened from any origin during development without proxy configuration.</div>
+            <span class="box-tag bt-grey">Dev UX</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<footer>Made with IBM Bob</footer>
+</body>
+</html>
